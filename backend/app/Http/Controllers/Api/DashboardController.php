@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Mahasiswa;
+
+use Illuminate\Http\Request;
+
+class DashboardController extends Controller
+{
+    public function stats(Request $request)
+    {
+        $user = $request->user();
+        $query = Mahasiswa::query();
+
+        // Scope prodi filter if not ADMIN_FAKULTAS
+        if (in_array($user->role, ['KAPRODI', 'STAF_PRODI']) && $user->prodi_id) {
+            $query->where('prodi_id', $user->prodi_id);
+        } elseif ($user->role === 'DOSEN' && $user->dosen) {
+            $query->where('pembimbing_id', $user->dosen->id);
+        } elseif ($request->has('prodi_id') && $request->prodi_id !== 'ALL' && $request->prodi_id != '') {
+            $query->where('prodi_id', $request->prodi_id);
+        }
+
+        $totalMhs = (clone $query)->count();
+        $bimbingan = (clone $query)->whereIn('step_tahap', [2, 3, 4, 5])->count();
+        $menungguSidang = (clone $query)->whereIn('step_tahap', [6, 7])->count();
+        $selesai = (clone $query)->where('step_tahap', 8)->count();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'total_mhs' => $totalMhs,
+                'bimbingan' => $bimbingan,
+                'menunggu_sidang' => $menungguSidang,
+                'selesai' => $selesai,
+            ],
+        ]);
+    }
+
+    public function monitoring(Request $request)
+    {
+        $user = $request->user();
+        $query = Mahasiswa::with(['programStudi', 'pembimbing', 'logbooks']);
+
+        // Scoped filtering
+        if (in_array($user->role, ['KAPRODI', 'STAF_PRODI']) && $user->prodi_id) {
+            $query->where('prodi_id', $user->prodi_id);
+        } elseif ($user->role === 'DOSEN' && $user->dosen) {
+            $query->where('pembimbing_id', $user->dosen->id);
+        } elseif ($user->role === 'MAHASISWA' && $user->mahasiswa) {
+            $query->where('id', $user->mahasiswa->id);
+        } elseif ($request->has('prodi_id') && $request->prodi_id !== 'ALL' && $request->prodi_id != '') {
+            $query->where('prodi_id', $request->prodi_id);
+        }
+
+        // Search query
+        if ($request->has('search') && ! empty($request->search)) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_lengkap', 'like', "%{$search}%")
+                    ->orWhere('nim', 'like', "%{$search}%")
+                    ->orWhere('judul_skripsi', 'like', "%{$search}%");
+            });
+        }
+
+        $perPage = $request->get('per_page', 10);
+        $mahasiswas = $query->orderBy('created_at', 'desc')->paginate($perPage);
+
+        $transformed = $mahasiswas->getCollection()->map(function ($mhs) {
+            $accCount = $mhs->logbooks->where('status', 'ACC')->count();
+            return [
+                'id' => $mhs->id,
+                'nim' => $mhs->nim,
+                'nama_lengkap' => $mhs->nama_lengkap,
+                'prodi' => $mhs->programStudi ? $mhs->programStudi->nama_prodi : '-',
+                'kode_prodi' => $mhs->programStudi ? $mhs->programStudi->kode : '-',
+                'dospem' => $mhs->pembimbing ? $mhs->pembimbing->nama_gelar : 'Belum Di-plotting',
+                'pembimbing_id' => $mhs->pembimbing_id,
+                'judul_skripsi' => $mhs->judul_skripsi ?? '-',
+                'step_tahap' => $mhs->step_tahap,
+                'status_detail' => $mhs->status_detail ?? "Tahap {$mhs->step_tahap}",
+                'frekuensi_bimbingan' => $accCount,
+                'is_layak_sempro' => $accCount >= 8,
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $transformed,
+            'pagination' => [
+                'total' => $mahasiswas->total(),
+                'page' => $mahasiswas->currentPage(),
+                'per_page' => $mahasiswas->perPage(),
+                'total_pages' => $mahasiswas->lastPage(),
+            ],
+        ]);
+    }
+}
