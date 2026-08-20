@@ -56,7 +56,18 @@ class LogbookController extends Controller
             'peran' => 'nullable|string',
             'catatan' => 'required|string',
             'status' => 'required|in:ACC,REVISI,KONSULTASI_AWAL',
+            'file_path' => 'nullable|string',
+            'file_name' => 'nullable|string',
         ]);
+
+        $filePath = $request->file_path;
+        $fileName = $request->file_name;
+
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $fileName = $file->getClientOriginalName();
+            $filePath = $file->store('logbook_attachments', 'public');
+        }
 
         $logbook = LogbookBimbingan::create([
             'mahasiswa_id' => $request->mahasiswa_id,
@@ -65,6 +76,8 @@ class LogbookController extends Controller
             'peran' => $request->peran ?? 'Dosen Pembimbing Utama',
             'catatan' => $request->catatan,
             'status' => $request->status,
+            'file_path' => $filePath,
+            'file_name' => $fileName,
         ]);
 
         return response()->json([
@@ -82,9 +95,19 @@ class LogbookController extends Controller
             'peran' => 'nullable|string',
             'catatan' => 'sometimes|required|string',
             'status' => 'sometimes|required|in:ACC,REVISI,KONSULTASI_AWAL',
+            'file_path' => 'nullable|string',
+            'file_name' => 'nullable|string',
         ]);
 
-        $logbook->update($request->only(['tanggal', 'peran', 'catatan', 'status']));
+        $data = $request->only(['tanggal', 'peran', 'catatan', 'status', 'file_path', 'file_name']);
+
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $data['file_name'] = $file->getClientOriginalName();
+            $data['file_path'] = $file->store('logbook_attachments', 'public');
+        }
+
+        $logbook->update($data);
 
         return response()->json([
             'success' => true,

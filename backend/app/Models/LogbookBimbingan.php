@@ -18,6 +18,8 @@ class LogbookBimbingan extends Model
         'peran',
         'catatan',
         'status',
+        'file_path',
+        'file_name',
     ];
 
     public function mahasiswa()

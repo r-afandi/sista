@@ -46,8 +46,8 @@ class SeminarProposalController extends Controller
             'mahasiswa_id' => 'required|exists:mahasiswa,id',
             'tanggal' => 'required|date',
             'jam_ruang' => 'required|string',
-            'ketua_id' => 'required|exists:dosen,id',
-            'sekretaris_id' => 'required|exists:dosen,id',
+            'ketua_id' => 'nullable|exists:dosen,id',
+            'sekretaris_id' => 'nullable|exists:dosen,id',
             'penguji1_id' => 'required|exists:dosen,id',
             'penguji2_id' => 'required|exists:dosen,id',
         ]);
@@ -56,20 +56,23 @@ class SeminarProposalController extends Controller
             'mahasiswa_id' => $request->mahasiswa_id,
             'tanggal' => $request->tanggal,
             'jam_ruang' => $request->jam_ruang,
-            'ketua_id' => $request->ketua_id,
-            'sekretaris_id' => $request->sekretaris_id,
+            'ketua_id' => $request->ketua_id ?? null,
+            'sekretaris_id' => $request->sekretaris_id ?? null,
             'penguji1_id' => $request->penguji1_id,
             'penguji2_id' => $request->penguji2_id,
             'status' => 'MENDATANG',
         ]);
 
-        // Auto create 4 revisi sempro slots
-        $pengujis = [
-            ['peran' => 'KETUA', 'dosen_id' => $request->ketua_id],
-            ['peran' => 'SEKRETARIS', 'dosen_id' => $request->sekretaris_id],
-            ['peran' => 'PENGUJI_1', 'dosen_id' => $request->penguji1_id],
-            ['peran' => 'PENGUJI_2', 'dosen_id' => $request->penguji2_id],
-        ];
+        // Auto create revisi sempro slots (Penguji 1 & Penguji 2)
+        $pengujis = [];
+        if ($request->ketua_id) {
+            $pengujis[] = ['peran' => 'KETUA', 'dosen_id' => $request->ketua_id];
+        }
+        if ($request->sekretaris_id) {
+            $pengujis[] = ['peran' => 'SEKRETARIS', 'dosen_id' => $request->sekretaris_id];
+        }
+        $pengujis[] = ['peran' => 'PENGUJI_1', 'dosen_id' => $request->penguji1_id];
+        $pengujis[] = ['peran' => 'PENGUJI_2', 'dosen_id' => $request->penguji2_id];
 
         foreach ($pengujis as $p) {
             RevisiSempro::create([

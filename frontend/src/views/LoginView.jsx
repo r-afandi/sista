@@ -38,7 +38,7 @@ export default function LoginView({ onLoginSuccess }) {
       {/* Background decoration */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-emerald-600/15 blur-[120px] rounded-full pointer-events-none" />
 
-      <div className="w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/20 p-8 relative z-10">
+      <div className="w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/20 p-5 sm:p-8 relative z-10">
         {/* Header */}
         <div className="text-center mb-8">
           <div className="w-16 h-16 bg-emerald-800 text-emerald-200 rounded-2xl mx-auto flex items-center justify-center shadow-lg shadow-emerald-950/20 mb-4 border border-emerald-600/30">
@@ -101,28 +101,32 @@ export default function LoginView({ onLoginSuccess }) {
           <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 text-center">Akun Bawaan (Quick Login)</p>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <button
+              type="button"
               onClick={() => handleQuickLogin('admin', 'fuadah')}
-              className="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg text-left truncate transition-colors"
+              className="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg text-left truncate transition-colors cursor-pointer"
             >
-              👑 <span className="font-bold">Admin</span> (admin / fuadah)
+              👑 <span className="font-bold">Admin Prodi</span>
             </button>
             <button
-              onClick={() => handleQuickLogin('kaprodi_afi', '12345')}
-              className="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg text-left truncate transition-colors"
-            >
-              🎓 <span className="font-bold">Kaprodi</span> (kaprodi_afi)
-            </button>
-            <button
+              type="button"
               onClick={() => handleQuickLogin('staf_hadis', '12345')}
-              className="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg text-left truncate transition-colors"
+              className="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg text-left truncate transition-colors cursor-pointer"
             >
-              📋 <span className="font-bold">Staf</span> (staf_hadis)
+              📋 <span className="font-bold">Staf</span>
             </button>
             <button
-              onClick={() => handleQuickLogin('53050221001', 'mhs123')}
-              className="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg text-left truncate transition-colors"
+              type="button"
+              onClick={() => handleQuickLogin('198001012005011001', 'dosen123')}
+              className="px-2.5 py-2 bg-slate-100 hover:bg-emerald-100 text-emerald-900 font-medium rounded-lg text-left truncate transition-colors border border-emerald-300/50 cursor-pointer"
             >
-              👨‍🎓 <span className="font-bold">Mahasiswa</span> (53050221001)
+              👨‍🏫 <span className="font-bold">Pembimbing</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleQuickLogin('53050221001', 'mhs123')}
+              className="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg text-left truncate transition-colors cursor-pointer"
+            >
+              👨‍🎓 <span className="font-bold">Mahasiswa</span>
             </button>
           </div>
         </div>
